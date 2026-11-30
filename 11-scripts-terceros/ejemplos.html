@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Scripts de terceros sin frenar la página</title>
+
+  <!-- Conecta antes con los dominios que vas a usar seguro -->
+  <link rel="preconnect" href="https://www.googletagmanager.com" />
+  <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
+
+  <!-- ✅ Tu propio JS: defer (no bloquea y mantiene el orden) -->
+  <script src="/js/app.js" defer></script>
+
+  <!-- ✅ Analytics independiente: async -->
+  <script src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXX" async></script>
+
+  <!-- ❌ Evita esto: bloquea el renderizado hasta que se descarga y ejecuta
+  <script src="https://widget-pesado.com/sdk.js"></script>
+  -->
+
+  <style>
+    .yt-fachada { position: relative; aspect-ratio: 16/9; max-width: 720px; cursor: pointer;
+                  background: #000 center/cover; border: 0; padding: 0; width: 100%; }
+    .yt-fachada::after { content: "▶"; position: absolute; inset: 0; display: grid; place-items: center;
+                         font-size: 64px; color: #fff; text-shadow: 0 2px 12px #0008; }
+  </style>
+</head>
+<body>
+
+  <!-- ✅ Fachada de YouTube: una imagen ligera hasta que el usuario hace clic.
+       Ahorra ~500 KB-1 MB de JavaScript en la carga inicial. -->
+  <button class="yt-fachada" data-video="dQw4w9WgXcQ"
+          style="background-image:url(https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg)"
+          aria-label="Reproducir vídeo"></button>
+
+  <script>
+    document.querySelectorAll(".yt-fachada").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const iframe = document.createElement("iframe");
+        iframe.src = `https://www.youtube-nocookie.com/embed/${btn.dataset.video}?autoplay=1`;
+        iframe.allow = "autoplay; encrypted-media; picture-in-picture";
+        iframe.allowFullscreen = true;
+        iframe.style.cssText = "width:100%;max-width:720px;aspect-ratio:16/9;border:0";
+        btn.replaceWith(iframe);
+      }, { once: true });
+    });
+  </script>
+
+  <!-- ✅ Iframes de mapas, etc.: lazy -->
+  <iframe src="https://www.google.com/maps/embed?pb=..." loading="lazy"
+          width="600" height="400" style="border:0" title="Mapa"></iframe>
+
+  <!-- ✅ Chat de soporte: se carga cuando la página está tranquila o el usuario interactúa -->
+  <script type="module">
+    import { cargarDespues } from "./cargar-despues.js";
+    cargarDespues("https://widget-de-chat.com/sdk.js");
+  </script>
+</body>
+</html>
